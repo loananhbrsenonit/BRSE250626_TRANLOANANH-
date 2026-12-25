@@ -1,0 +1,539 @@
+-- TẠO CƠ SỞ DỮ LIỆU
+CREATE DATABASE academic_management;
+USE academic_management;
+SHOW databases;
+-- TẠO BẢNG
+courses Môn học  --- bảng cha
+students  Sinhh viên---- bảng cha
+enrollments  Đăng ký học  -- bảng con
+enrollment_details  Chi tiết đánh giá-- bảng con
+academic_logs  Nhật ký học vụ --- bảng con
+-- BẢNG COURSES
+course_id INT PK
+course_name VARCHAR(100) NOT NULL
+coures_code  VARCHAR(20) NOT NULL, UNIQUE
+deparment  VARCHAR(100) NOT NULL
+creation_date DATE CHECK nhỏ hơn ngày hiện tại
+-- TẠO BẢNG COURSES
+CREATE TABLE courses (
+course_id INT PRIMARY KEY,
+course_name VARCHAR(100) NOT NULL,
+coures_code  VARCHAR(20) NOT NULL UNIQUE,
+deparment  VARCHAR(100) NOT NULL,
+creation_date DATE 
+);
+describe courses;
+-- TẠO BẢNG STUDENTS
+CREATE TABLE students (
+student_id INT PRIMARY KEY,
+Full_name VARCHAR(100) NOT NULL,
+major  VARCHAR(100) NOT NULL,
+phone_number VARCHAR(15) NOT NULL UNIQUE,
+gpa DECIMAL(3,1) DEFAULT 4.0,
+CHECK (gpa >= 0.0 and gpa <= 4.0)
+);
+describe students;
+show tables;
+-- TẠO BẢNG ENROLLMENTS
+CREATE TABLE enrollments (
+enrollment_id INT PRIMARY KEY,
+course_id INT,
+student_id INT,
+enroll_time DATETIME not null,
+credits INT,
+status VARCHAR (50),
+foreign key (course_id)
+references courses (course_id),
+foreign key (student_id)
+references students (student_id),
+check (credits > 0),
+check (status in ('pending', 'completed', 'dropped'))
+);
+describe enrollments;
+show create table enrollments;
+-- TẠO BẢNG ENROLLMENT_DETAILS
+CREATE TABLE enrollment_details (
+detail_id INT PRIMARY KEY,
+enrollment_id INT,
+attendance_check VARCHAR(150) NOT NULL,
+detail_date DATETIME default current_timestamp,
+foreign key (enrollment_id)
+references enrollments (enrollment_id)
+);
+describe enrollment_details;
+show create table enrollment_details;
+-- TẠO BẢNG ACADEMIC_LOGS
+CREATE TABLE academic_logs (
+log_id INT PRIMARY KEY,
+enrollment_id INT,
+student_id INT,
+log_time DATETIME NOT NULL,
+note TEXT,
+foreign key (enrollment_id)
+references enrollments (enrollment_id),
+foreign key (student_id)
+references students (student_id)
+);
+describe academic_logs;
+show create table academic_logs;
+show tables;
+-- KIỂM TRA KHÓA CHÍNH VÀ KHÓA NGOẠI
+-- 1. KIỂM TRA KHÓA NGOẠI
+SELECT 
+  table_name,
+  column_name,
+  constraint_name,
+  referenced_table_name, 
+  referenced_column_name
+from information_schema.key_column_usage
+where table_schema = 'academic_management'
+and referenced_table_name is not null;
+-- 2. KIỂM TRA KHÓA CHÍNH 
+SELECT 
+  table_name,
+  column_name
+from information_schema.key_column_usage
+where table_schema = 'academic_management'
+and constraint_name = 'primary';
+-- KIỂM TRA RÀNG BUỘC
+SHOW CREATE TABLE students;
+show create table enrollments;
+show create table enrollment_details;
+show create table academic_logs;
+show table status;
+
+-- PHẦN 2: INSERT INTO
+-- 1. BẢNG COURSES
+INSERT INTO courses
+(course_id, course_name, coures_code, deparment, creation_date)
+values
+(1, 'Lập trình JAVA', 'JAVAO1', 'CNTT', '2023-12-3'),
+(2, 'Cấu trúc dữ liệu', 'DSA02', 'Khoa học máy tính', '1996-11-25'),
+(3, 'Cơ sở dữ liệu', 'SQL03', 'CNTT', '2001-07-08'),
+(4, 'Mạng máy tính', 'NET04', 'Truyền thông', '1998-01-19'),
+(5, 'Trí tuệ nhân tạo', 'AI05', 'Khoa học máy tính', '2000-09-30');
+describe courses;
+select*from courses;
+-- 2. BẢNG STUDENTS
+insert into students
+(student_id, full_name, major, phone_number, gpa)
+values
+(1, 'Nguyễn Văn Hải', 'Hệ thống TT', '0931112223', 3.8),
+(2, 'Trần Thu Hà', 'Kỹ Thuật PM', '0932223334', 4.0),
+(3, 'Lê Quốc Tuấn', 'An toan TT', '0933334445', 3.6),
+(4, 'Phạm Minh Châu', 'Dữ liệu lớn', '0934445556', 3.9),
+(5, 'Hoàng Gia Bảo', 'Kỹ Thuật PM', '0935556667', 3.7);
+
+select database();
+show tables;
+use academic_management;
+show tables;
+select count(*)from students;
+select*from students;
+
+-- INSET INTO ENROLLMENTS
+insert into enrollments
+(enrollment_id, course_id, student_id, enroll_time, credits, status)
+values
+(7001, 1, 1, '2024-05-20 08:00:00', 3, 'pending'),
+(7002, 2, 2, '2024-05-20 09:30:00', 4, 'completed'),
+(7003, 3, 3, '2024-05-20 10:15:00', 3, 'pending'),
+(7004, 4, 5, '2024-05-21 07:00:00', 3, 'completed'),
+(7005, 5, 4, '2024-05-21 08:45:00', 4, 'dropped');
+select*from enrollments;
+
+-- INSET INTO ENROLLMENT_DETAILS
+insert into enrollment_details
+(detail_id, enrollment_id, attendance_check, detail_date)
+values
+(8001, 7002, 'đủ điều kiện thi', '2024-05-20 10:00:00'),
+(8002, 7004, 'vắng 1 buổi', '2024-05-21 08:00:00'),
+(8003, 7001, 'đang học', '2024-05-20 09:00:00'),
+(8004, 7003, 'nghỉ phép', '2024-05-20 11:00:00'),
+(8005, 7005, 'không đi học', '2024-05-21 09:00:00');
+select*from enrollment_details;
+
+--  INSET INTO ACADEMIC_LOGS
+insert into academic_logs
+(log_id, enrollment_id, student_id, log_time, note)
+values
+(1, 7001, 1, '2024-05-20 09:05:00', 'bắt đầu lớp học'),
+(2, 7002, 2, '2024-05-20 10:05:00', 'hoàn tất môn hoc'),
+(3, 7003, 3, '2024-05-20 11:10:00', 'đang sắp xếp lịch bù'),
+(4, 7004, 5, '2024-05-21 08:10:00', 'chờ phê duyệt điểm'),
+(5, 7005, 4, '2024-05-21 09:05:00', 'hủy do vắng quá số buổi');
+select*from academic_logs;
+
+-- Kiểm tra số lượng bản ghi của 5 bảng
+select count(*) from students;
+select count(*) from courses;
+select count(*) from enrollments;
+select count(*) from enrollment_details;
+select count(*) from academic_logs;
+-- kiểm tra dữ liệu từng bảng
+select*from students;
+select*from courses;
+select*from enrollments;
+select*from enrollment_details;
+select*from academic_logs;
+-- kiểm tra khóa ngoại
+select
+ e.enrollment_id,
+ s.full_name,
+ c.course_id,
+ e.credits,
+ e.status
+from enrollments e
+join students s
+on e.student_id = s.student_id
+join courses c
+on e.course_id = c.course_id;
+
+-- câu 2: update, delete
+-- tăng thêm 1 tín chỉ (credits)
+status = 'completed'
+mon hoc co creation_date truoc nam 2000
+-- dùng update kết hợp join
+update enrollments e
+join courses c
+on e.course_id = c.course_id
+set e.credits = e.credits + 1
+where e.status = 'completed'
+and year(c.creation_date) < 2000;
+
+set SQL_SAFE_UPDATES = 0；
+select @@SQL_SAFE_UPDATES;
+Set session SQL_SAFE_UPDATES = 0;
+select @@SQL_SAFE_UPDATES;
+
+-- XÓA CÁC BẢNG GHI TRƯỚC NGÀY 20-05-2024
+select *
+from academic_logs
+where log_time < '2024-05-20';
+select*
+from academic_logs
+order by log_time;
+select*from academic_logs;
+select count(*) as total_logs
+from academic_logs;
+
+-- PHẦN 3: TRUY VẤN CƠ BẢN
+-- 1. tìm sinh viên có GPA lớn hơn 3.8 hoặc thuộc chuyên ngành kỹ thuật PM
+select full_name, major, gpa
+from students
+where gpa > 3.8
+or major = 'Kỹ thuật PM';
+-- 2. tìm môn học theo ngày tạo và mã học phần
+select course_name, coures_code
+from courses
+where creation_date BETWEEN '1998-01-01' AND '2001-12-31'
+and coures_code LIKE 'A%';
+describe courses;
+show columns from courses;
+select*from courses;
+use academic_management;
+show create table courses;
+select course_name, coures_code
+from courses;
+select course_name, creation_date
+from courses;
+-- 3. sắp xếp theo credits giảm dần và hiển thị 2 bảng ghi ở trang thứ 2
+select enrollment_id, enroll_time, credits
+from enrollments
+order by credits desc
+limit 2 offset 2;
+
+-- PHẦN 4: TRUY VẤN NÂNG CAO
+-- 1. liệt kê thông tin xử lý học vụ
+select 
+  c.course_name,
+  s.full_name,
+  s.major,
+  e.credits,
+  e.enroll_time
+from enrollments e
+join students s
+  on e.student_id = s.student_id
+join courses c
+  on e.course_id = c.course_id;
+-- 2. tính tổng tín chỉ đã tích lũy chỉ tính các đăng ký có trạng thái completed và tổng số tín chỉ lớn hơn 120
+select 
+  s.full_name,
+  sum(e.credits) as total_credits
+from students s
+join enrollments e
+  on s.student_id = e.student_id
+where e.status = 'completed'
+group by s.student_id, s.Full_name
+having sum(e.credits) >120;
+-- 3. tìm sinh viên có GPA cao nhất
+select 
+   student_id,
+   full_name,
+   gpa
+from students
+where gpa = (
+   select max(gpa)
+   from students
+);
+
+-- PHẦN 5: INDEX VÀ VIEW
+-- 1. Tạo index gồm trạng thái học và số tín chỉ, tạo chỉ mục kết hợp trên hai cột status và credits của bảng enrollments
+create index idx_status_credits
+on enrollments (status, credits);
+-- kiểm tra chỉ mục
+show index from enrollments;
+-- 2. tạo view thống kê sinh viên
+create view student_course_summary as
+select
+  s.student_id,
+  s.full_name,
+  count(e.enrollment_id) as total_courses,
+  sum(e.credits) as total_credits
+from students s
+left join enrollments e
+  on s.student_id = e.student_id
+  and e.status != 'dropped'
+group by s.student_id, s.full_name;
+-- kiểm tra view
+select * from student_course_summary;
+
+-- PHẦN 6: TRIGGER
+-- 1. trigger after update
+DELIMITER //
+create trigger trg_enrollment_completed
+after update on enrollments
+for each row
+begin
+    if NEW.status = 'completed'
+       and OLD.status != 'completed' then
+       
+       insert into academic_logs
+       (
+         enrollment_id,
+         student_id,
+         note,
+         log_time
+       )
+       values
+       (
+       NEW.enrollment_id,
+       NEW.student_id,
+       'course completed',
+       now()
+	   );
+	end if;
+end //
+DELIMITER ;
+SHOW TRIGGERS;
+-- 2. trigger after insert
+DELIMITER //
+create trigger trg_completed_increase_gpa
+after insert on enrollments
+for each row
+begin 
+  if NEW.status = 'completed' then
+     update students
+     set gpa = least(gpa + 0.1, 4.0)
+     where student_id = NEW.student_id;
+  end if;
+end //
+DELIMITER ;
+show triggers;
+select enrollment_id, student_id, status
+from enrollments;
+select enrollment_id, student_id, status
+from enrollments
+where status = 'pending';
+update enrollments
+set status = 'completed'
+where enrollment_id = 7001;
+describe academic_logs;
+select max(log_id) from academic_logs;
+alter table academic_logs
+modify column log_id int not null auto_increment;
+describe academic_logs;
+update enrollments
+set status = 'completed'
+where enrollment_id = 7001;
+select *
+from academic_logs
+order by log_id desc;
+-- ktra sinh viên nào có gpa dưới 4.0
+select student_id, full_name, gpa
+from students
+where gpa < 4.0;
+
+-- PHẦN 7 : STORED PROCEDURE
+-- 1. tạo stored procedure đánh giá tiến độ học tập
+DELIMITER //
+create procedure check_student_progress(
+  in p_student_id int,
+  out p_result varchar(50)
+)
+begin 
+  declare v_total_credits int default 0;
+  select coalesce(sum(credits), 0)
+  into v_total_credits
+  from enrollments
+  where student_id = p_student_id
+    and status = 'completed';
+  if v_total_credits > 100 then
+    set p_result = 'excellent progress';
+  elseif v_total_credits = 100 then
+    set p_result = 'target met';
+  else 
+    set p_result = 'normal progress';
+  end if;
+end //
+DELIMITER ;
+-- goi stored procedure
+call check_student_progress(1, @result);
+select @result;
+call check_student_progress(2, @result);
+select @result;
+select student_id, sum(credits) as total_credits
+from enrollments
+where status = 'completed'
+group by student_id;
+
+-- 2. tạo stored procedure
+DELIMITER //
+create procedure reassign_student_transaction(
+  in p_enrollment_id int,
+  in p_new_student_id int
+)
+begin
+  declare v_enrollment_count int default 0;
+  declare v_student_count int default 0;
+  -- nếu xảy ra lỗi, hủy toàn bộ giao dịch
+  declare exit handler for sqlexception
+  begin 
+    rollback;
+    resignal;
+  end;
+  -- bước 1: bắt đầu transaction
+  start transaction
+  -- kiểm tra mã đăng ký
+  select count(*)
+  into v_enrollment_count
+  from enrollments
+  where enrollment_id = p_enrollment_id;
+  if v_enrollment_count = 0 then
+    signal sqlstate '45000'
+    set message_text = 'enrollment not found';
+  end if;
+  -- kiểm tra sinh viên mới
+  select count(*)
+  into v_student_count
+  from students
+  where student_id = p_new_student_id;
+  if v_student_count = 0 then
+    signal sqlstate '45000'
+    set message_text = 'student not found';
+  end if;
+  -- bước 2: cập nhật sinh viên mới
+  update enrollments
+  set student_id = p_new_student_id
+  where enrollment_id = p_enrollment_id;
+  -- bước 3: ghi lịch sử vào academic_logs
+  insert into academic_logs
+  (
+    enrollment_id,
+    student_id,
+    note,
+    log_time
+  )
+  values
+  (
+    p_enrollment_id,
+    p_new_student_id,
+    'student reassigned',
+    now()
+  );
+  -- bước 4: hoàn tất transaction
+  commit;
+end //
+DELIMITER ;
+
+select version();
+drop procedure if exists reassign_student_transaction;
+DELIMITER //
+create procedure reassign_student_transaction(
+   in p_enrollment_id int,
+   in p_new_student_id int
+)
+begin 
+   declare exit handler for sqlexception
+   begin 
+      rollback;
+      resignal;
+   end;
+   start transaction;
+   update enrollments
+   set student_id = p_new_student_id
+   where enrollment_id = p_enrollment_id;
+   insert into academic_logs
+     (enrollment_id, student_id, note, log_time)
+   values
+     (p_enrollment_id, p_new_student_id, 'student reassigned', now());
+	commit;
+end //
+DELIMITER ;
+SHOW procedure status
+WHERe name = 'reassign_student_transaction';
+select enrollment_id, student_id
+from enrollments;
+call reassign_student_transaction(7001,2);
+
+select enrollment_id, student_id
+from enrollments
+where enrollment_id = 7001;
+
+select * from academic_logs
+order by log_id desc
+limit 1;
+
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
